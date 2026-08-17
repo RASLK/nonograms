@@ -1,0 +1,241 @@
+component CellTile inherits Rectangle {
+    in-out property <int> state;
+    in property <int> x-index;
+    in property <int> y-index;
+    callback pressed(int, int);
+    callback entered(int, int);
+
+    width: 52px;
+    height: 52px;
+    border-radius: 6px;
+    background: state == 1 ? #f2f2f2 : #2a2a32;
+    border-width: 1px;
+    border-color: #444450;
+
+    Text {
+        visible: state == 2;
+        text: "×";
+        color: #e07070;
+        font-size: 26px;
+        font-weight: 700;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        width: 100%;
+        height: 100%;
+    }
+
+    TouchArea {
+        pointer-event(event) => {
+            if event.kind == PointerEventKind.down {
+                root.pressed(root.x-index, root.y-index);
+            }
+        }
+        moved => {
+            if self.pressed {
+                root.entered(root.x-index, root.y-index);
+            }
+        }
+    }
+}
+
+component ToolButton inherits Rectangle {
+    in property <string> label;
+    in property <bool> active;
+    callback clicked;
+
+    height: 48px;
+    horizontal-stretch: 1;
+    border-radius: 12px;
+    background: active ? #4c6fff : #2a2a32;
+
+    TouchArea {
+        clicked => {
+            root.clicked();
+        }
+    }
+
+    Text {
+        text: label;
+        color: #f5f5f5;
+        font-size: 16px;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        width: parent.width;
+        height: parent.height;
+    }
+}
+
+export component MainWindow inherits Window {
+    title: "Nonograms";
+    background: #121218;
+    preferred-width: 420px;
+    preferred-height: 820px;
+
+    in-out property <string> puzzle-name;
+    in-out property <string> status-text;
+    in-out property <string> version-label;
+    in-out property <string> update-text;
+    in-out property <int> tool;
+    in-out property <int> columns;
+    in-out property <[int]> cells;
+    in-out property <[string]> row-clues;
+    in-out property <[string]> col-clues;
+    in-out property <[string]> puzzle-ids;
+    in-out property <int> puzzle-index;
+
+    callback cell-pressed(int, int);
+    callback cell-entered(int, int);
+    callback tool-selected(int);
+    callback puzzle-selected(int);
+    callback check-update();
+
+    VerticalLayout {
+        padding: 20px;
+        padding-top: 64px;
+        spacing: 16px;
+
+        Text {
+            text: puzzle-name;
+            color: #f5f5f5;
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        Text {
+            text: status-text;
+            color: #9ad18a;
+            font-size: 16px;
+        }
+
+        HorizontalLayout {
+            spacing: 8px;
+            Text {
+                text: version-label;
+                color: #8a8a96;
+                font-size: 13px;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+            }
+            ToolButton {
+                label: "Обновить";
+                active: false;
+                clicked => {
+                    root.check-update();
+                }
+            }
+        }
+
+        Text {
+            text: update-text;
+            color: #c8c8d0;
+            font-size: 13px;
+            wrap: word-wrap;
+        }
+
+        HorizontalLayout {
+            spacing: 8px;
+            for id[index] in puzzle-ids: Rectangle {
+                border-radius: 8px;
+                background: index == puzzle-index ? #3d5a80 : #2a2a32;
+                horizontal-stretch: 1;
+                height: 40px;
+                TouchArea {
+                    clicked => {
+                        root.puzzle-selected(index);
+                    }
+                }
+                Text {
+                    text: id;
+                    color: #f5f5f5;
+                    font-size: 12px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                    width: parent.width;
+                    height: parent.height;
+                    wrap: no-wrap;
+                    overflow: elide;
+                }
+            }
+        }
+
+        Flickable {
+            vertical-stretch: 1;
+            viewport-width: parent.width;
+            HorizontalLayout {
+                alignment: center;
+                GridLayout {
+                    spacing: 4px;
+                    Rectangle {
+                        row: 0;
+                        col: 0;
+                        width: 72px;
+                        height: 48px;
+                        background: transparent;
+                    }
+                    for clue[index] in col-clues: Text {
+                        row: 0;
+                        col: index + 1;
+                        width: 52px;
+                        height: 48px;
+                        text: clue;
+                        color: #c8c8d0;
+                        font-size: 13px;
+                        horizontal-alignment: center;
+                        vertical-alignment: bottom;
+                        wrap: word-wrap;
+                    }
+                    for clue[index] in row-clues: Text {
+                        row: index + 1;
+                        col: 0;
+                        width: 72px;
+                        height: 52px;
+                        text: clue;
+                        color: #c8c8d0;
+                        font-size: 13px;
+                        horizontal-alignment: right;
+                        vertical-alignment: center;
+                        wrap: word-wrap;
+                    }
+                    for cell[index] in cells: CellTile {
+                        row: (index / root.columns) + 1;
+                        col: mod(index, root.columns) + 1;
+                        state: cell;
+                        x-index: mod(index, root.columns);
+                        y-index: index / root.columns;
+                        pressed(x, y) => {
+                            root.cell-pressed(x, y);
+                        }
+                        entered(x, y) => {
+                            root.cell-entered(x, y);
+                        }
+                    }
+                }
+            }
+        }
+
+        HorizontalLayout {
+            spacing: 8px;
+            ToolButton {
+                label: "Закрасить";
+                active: tool == 0;
+                clicked => {
+                    root.tool-selected(0);
+                }
+            }
+            ToolButton {
+                label: "Крестик";
+                active: tool == 1;
+                clicked => {
+                    root.tool-selected(1);
+                }
+            }
+            ToolButton {
+                label: "Стереть";
+                active: tool == 2;
+                clicked => {
+                    root.tool-selected(2);
+                }
+            }
+        }
+    }
+}

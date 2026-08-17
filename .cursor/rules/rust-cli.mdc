@@ -1,0 +1,28 @@
+---
+description: Тонкий nonograms-cli — anyhow, без доменной логики
+globs: crates/nonograms-cli/**/*.rs
+alwaysApply: false
+---
+
+# nonograms-cli
+
+`main.rs` тонкий: разбор argv, вызов `nonograms-core`, печать. Ошибки процесса — **`anyhow`**. Доменных типов и правил сетки здесь нет.
+
+Команды v0: `show <path>`, `check <path>`, `demo <path>`.
+
+```rust
+// ❌ BAD: в CLI считать серии и решать сетку
+fn check(grid: &[u8]) -> bool {
+    compute_clues(grid).iter().all(is_satisfied)
+}
+
+// ✅ GOOD: CLI только читает файл и вызывает core
+fn cmd_check(path: &str) -> anyhow::Result<()> {
+    let puzzle = load_puzzle(path)?;
+    let empty = Board::new_empty(puzzle.width(), puzzle.height())?;
+    println!("empty: {}", solve_status(&puzzle, &empty)?);
+    Ok(())
+}
+```
+
+Запрещено: `thiserror` как основной тип CLI, `unwrap` в проде, дублировать парсер/проверку линий.

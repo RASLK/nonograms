@@ -1,0 +1,24 @@
+---
+description: Стек Nonograms — Rust-приложение, не движок и не C++/Go/.NET
+alwaysApply: true
+---
+
+# Стек
+
+Продукт — **приложение-головоломка** (каталог, покраска клеток, проверка линий), не игровой движок.
+
+- Язык: **Rust**, edition 2024, toolchain stable.
+- **v0:** `nonograms-core` + `nonograms-cli`. UI: `nonograms-app` (Slint). Эталон телефона: Galaxy S25 Ultra.
+- Человекочитаемый выбор: `docs/DECISION.md`.
+- ADR: `001`…`005` (S25 Ultra / 16 KiB / arm64; APK через GitHub Releases).
+
+## Запрещено
+
+- C++, Go, .NET / Avalonia, смешение .NET и Rust
+- Unity, Godot, Bevy, egui как основной прод-UI
+- NDK / Qt «для FPS сетки», игровой loop, ECS
+
+```text
+❌ BAD: crates/engine-cpp, Avalonia UI, Bevy-сцена «как в Katana»
+✅ GOOD: домен в Rust-библиотеке; UI в `nonograms-app`; APK arm64 на S25 Ultra
+```

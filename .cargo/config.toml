@@ -1,0 +1,4 @@
+# Galaxy S25 Ultra (and Android 15+) uses 16 KiB pages.
+# NDK r28 aligns by default; the flag keeps cargo-apk honest if the NDK is older.
+[target.aarch64-linux-android]
+rustflags = ["-C", "link-arg=-Wl,-z,max-page-size=16384"]

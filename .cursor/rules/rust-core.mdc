@@ -1,0 +1,26 @@
+---
+description: Домен nonograms-core — типы, thiserror, parse don't validate, тесты в файле
+globs: crates/nonograms-core/**/*.rs
+alwaysApply: false
+---
+
+# nonograms-core
+
+Плоские модули: `cell`, `board`, `puzzle`, `clues`, `check`, `error`, `format`.
+Ошибки — `thiserror`, сообщения **lowercase, без точки**. `unwrap` / `expect` / `unsafe` запрещены.
+
+Имена обязательны: `Cell { Empty, Filled, Marked }`, `Stroke { Fill, Mark, Clear }`, `Puzzle`, `Board`, `LineStatus`, `SolveStatus`.
+
+## Parse, don't validate
+
+Парсер `.nonogram` читает синтаксис. Инварианты (1..=50, длины подсказок, пустая линия = `vec![]` не `[0]`) — в конструкторах (`Puzzle::from_solution`, `Board::new_empty`). Не размазывай `if width > 50` после «успешного» parse.
+
+```rust
+// ❌ BAD
+let p = parse(s); assert!(p.w <= 50); Ok(p)
+
+// ✅ GOOD
+Puzzle::from_solution(id, w, h, bits)? // геометрия → Error
+```
+
+Тесты: `#[cfg(test)] mod tests` **в том же файле**, имена `verb_condition_expected`.

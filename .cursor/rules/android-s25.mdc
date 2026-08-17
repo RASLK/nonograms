@@ -1,0 +1,21 @@
+---
+description: Сборка и запуск на Samsung Galaxy S25 Ultra (arm64, 16 KiB pages, sideload)
+alwaysApply: true
+---
+
+# Android / S25 Ultra
+
+Эталон: **Samsung Galaxy S25 Ultra**. Это не «когда-нибудь», а канал запуска продукта.
+
+- ABI только `arm64-v8a`. Не тащить armeabi-v7a / x86.
+- NDK r28+ и 16 KiB alignment (`.cargo/config.toml`).
+- UI: `crates/nonograms-app` (Slint). Домен не трогать.
+- Подпись: свой keystore, не лицензия. Sideload APK на свой телефон без Play.
+- Повседневная установка: GitHub Releases (CI собирает и подписывает). Локальный NDK — запасной путь.
+- `applicationId`: `app.nonograms`. Не менять без причины.
+- Инструкция: `docs/ANDROID.md`. Скрипты: `scripts/android-env.sh`, `scripts/install-android-sdk.sh`.
+
+```text
+❌ BAD: ждать «этап 4»; fat-APK на 4 ABI; NDK r23; каждый раз собирать APK на Mac
+✅ GOOD: APK с GitHub Releases; cargo apk только для отладки нативной сборки
+```
